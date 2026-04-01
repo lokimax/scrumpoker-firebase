@@ -1,7 +1,7 @@
-# Premium Scrum Poker 🎲
+# Fibono 🎲
 
-A premium, Dungeons & Dragons themed Scrum Poker application for agile teams. 
-Features real-time estimation with XP and leveling system, multi-team support, and a sleek dark mode.
+A sleek Scrum Poker application for agile teams. 
+Features real-time estimation with XP and leveling system, multi-team support, and a professional dark mode.
 
 ## Tech Stack
 -   **Frontend**: Angular (Standalone Components, SCSS, Bootstrap 5)
