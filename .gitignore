@@ -1,0 +1,42 @@
+# Node.js
+node_modules/
+dist/
+build/
+.npm
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Angular
+.angular/
+.cache/
+.editorconfig
+.browserslistrc
+
+# Firebase
+.firebase/
+firestore-debug.log
+ui-debug.log
+firebase-debug.log
+.firebaserc
+
+# Environment / Credentials (VERY IMPORTANT)
+scrumpoker-frontend/src/environments/environment.ts
+scrumpoker-frontend/src/environments/environment.development.ts
+*.json
+!package.json
+!package-lock.json
+!firebase.json
+!firestore.indexes.json
+!tsconfig*.json
+!angular.json
+!*.template.json
+
+# Exclude any potential service account files
+*/service-account.json
+service-account.json
+*-key.json
+
+# OS files
+.DS_Store
+Thumbs.db

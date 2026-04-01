@@ -1,0 +1,20 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Room data is readable by anyone who knows the ID (scrum poker participants)
+    match /rooms/{roomId} {
+      allow read: if true;
+      allow write: if false; // All modifications must go through Cloud Functions
+    }
+    
+    // Private room data (passwords, tokens) is never accessible via the client SDK
+    match /rooms_private/{roomId} {
+      allow read, write: if false;
+    }
+
+    // Default deny for everything else
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

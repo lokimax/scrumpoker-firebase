@@ -1,0 +1,712 @@
+@if (roomData) {
+  <div class="d-flex min-vh-100 flex-column">
+    <!-- Header -->
+    <header
+      class="glass-panel sticky-top p-3 d-flex justify-content-between align-items-center shadow-sm"
+      style="z-index: 1030"
+    >
+      <div class="d-flex align-items-center">
+        <h4 class="mb-0 text-primary fw-bold me-3">
+          <i class="bi bi-dice-5-fill me-2"></i>Scrum Poker
+          <span class="badge bg-secondary fs-6 rounded-pill ms-2 shadow-sm">Raum: {{ roomId }}</span>
+        </h4>
+      </div>
+      <div class="d-flex align-items-center pe-2 pe-md-3 pe-lg-4 fs-5 fw-medium">
+        <i class="bi bi-person-circle me-2 text-primary"></i>
+        <span class="fw-bold fs-6">PO:</span> <span class="ms-1 text-secondary">{{ roomData.po }}</span>
+        <button
+          class="btn btn-outline-secondary btn-sm ms-3 d-flex align-items-center"
+          (click)="copyInviteLink()"
+        >
+          Einladen <i class="bi bi-share ms-2"></i>
+        </button>
+        
+        <button 
+          class="btn btn-outline-secondary btn-sm ms-2 d-flex align-items-center" 
+          (click)="themeService.toggleTheme()"
+          [title]="themeService.isDarkTheme() ? 'Licht an' : 'Licht aus'"
+        >
+          <i class="bi" [ngClass]="themeService.isDarkTheme() ? 'bi-sun-fill text-warning' : 'bi-moon-stars-fill text-primary'"></i>
+        </button>
+      </div>
+    </header>
+    <main class="container-fluid flex-grow-1 p-4">
+      <!-- Participant Join Logic handled via ParticipantViewComponent redirect if needed, but here's a fallback just in case -->
+      @if (!isPO && !hasJoined) {
+        <div class="row justify-content-center mt-5 fade-in">
+          <div class="col-md-6 col-lg-4">
+            <div class="card shadow-lg border-0 rounded-4">
+              <div class="card-body p-5">
+                <h3 class="text-center mb-4">
+                  {{ showPoLogin ? 'PO Anmeldung' : 'Raum Beitreten' }}
+                </h3>
+                @if (!showPoLogin) {
+                  <form (ngSubmit)="joinRoom()">
+                    <div class="mb-3">
+                      <input
+                        type="text"
+                        class="form-control form-control-lg bg-body-tertiary border-0 shadow-sm"
+                        [(ngModel)]="participantName"
+                        name="pName"
+                        placeholder="Dein Name"
+                        required
+                      />
+                    </div>
+                    @if (roomData.settings?.teams?.length > 0) {
+                      <div class="mb-3">
+                        <select
+                          class="form-select form-select-lg bg-body-tertiary border-0 shadow-sm"
+                          [(ngModel)]="participantTeam"
+                          name="pTeam"
+                          required
+                        >
+                          <option value="" disabled selected>Team auswählen</option>
+                          @for (team of roomData.settings.teams; track team) {
+                            <option [value]="team">{{ team }}</option>
+                          }
+                        </select>
+                      </div>
+                    }
+                    <button
+                      type="submit"
+                      class="btn btn-primary btn-lg w-100 rounded-pill shadow-sm mb-3"
+                    >
+                      Beitreten
+                    </button>
+                    <div class="text-center">
+                      <a
+                        href="javascript:void(0)"
+                        class="text-muted small text-decoration-none"
+                        (click)="showPoLogin = true"
+                        ><i class="bi bi-shield-lock me-1"></i>Ich bin der Product Owner</a
+                      >
+                    </div>
+                  </form>
+                }
+                @if (showPoLogin) {
+                  <form (ngSubmit)="submitPoLogin()">
+                    <div class="mb-3">
+                      <div class="input-group input-group-lg shadow-sm">
+                        <input
+                          [type]="showPoLoginPass ? 'text' : 'password'"
+                          class="form-control bg-body-tertiary border-0 text-center"
+                          [(ngModel)]="poLoginPass"
+                          name="poPass"
+                          placeholder="Admin Passwort"
+                          required
+                        />
+                        <button
+                          type="button"
+                          class="btn btn-light border-0 text-muted"
+                          (click)="showPoLoginPass = !showPoLoginPass"
+                          tabindex="-1"
+                        >
+                          <i class="bi" [ngClass]="showPoLoginPass ? 'bi-eye-slash' : 'bi-eye'"></i>
+                        </button>
+                      </div>
+                    </div>
+                    <button
+                      type="submit"
+                      class="btn btn-warning btn-lg w-100 rounded-pill shadow-sm mb-3 text-dark fw-bold"
+                    >
+                      <i class="bi bi-unlock-fill me-2"></i>Freischalten
+                    </button>
+                    <div class="text-center">
+                      <a
+                        href="javascript:void(0)"
+                        class="text-muted small text-decoration-none"
+                        (click)="showPoLogin = false"
+                        ><i class="bi bi-arrow-left me-1"></i>Zurück, ich bin Benutzer</a
+                      >
+                    </div>
+                  </form>
+                }
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+      @if (isPO || hasJoined) {
+        <div class="row g-4 mt-2">
+          <!-- Left Column: Controls and Info -->
+          <div class="col-lg-4 col-xl-3">
+            <!-- PO Controls -->
+            @if (isPO) {
+              <div class="card shadow-sm border-0 rounded-4 mb-4 material-card-accent">
+                <div class="card-header bg-body text-body p-3">
+                  <h5 class="mb-0 fw-bold">
+                    <i class="bi bi-gear-fill me-2 text-primary"></i>PO Steuerung
+                  </h5>
+                </div>
+                <div class="card-body p-4 bg-body rounded-bottom-4">
+                  <form (ngSubmit)="startNewTicket()">
+                    <label class="form-label fw-bold text-body-secondary text-uppercase small"
+                      >Neues Ticket vorstellen</label
+                    >
+                    <div class="mb-3">
+                      <input
+                        type="text"
+                        class="form-control bg-body-tertiary border-0"
+                        [(ngModel)]="newTicketTitle"
+                        name="title"
+                        placeholder="Ticket Titel"
+                        required
+                      />
+                    </div>
+                    <div class="mb-3">
+                      <textarea
+                        class="form-control bg-body-tertiary border-0"
+                        [(ngModel)]="newTicketDesc"
+                        name="desc"
+                        placeholder="Beschreibung (optional)"
+                        rows="3"
+                      ></textarea>
+                    </div>
+                    <div class="d-flex gap-2 mb-4">
+                      <button
+                        type="submit"
+                        class="btn btn-success flex-grow-1 rounded-pill shadow-sm"
+                      >
+                        Jetzt Schätzen
+                      </button>
+                      <button
+                        type="button"
+                        class="btn btn-outline-secondary rounded-pill shadow-sm"
+                        title="In Warteschlange / Backlog legen"
+                        (click)="addToBacklog()"
+                      >
+                        <i class="bi bi-journal-plus"></i> Backlog
+                      </button>
+                    </div>
+                  </form>
+                  <hr class="text-muted opacity-25" />
+                  <label class="form-label fw-bold text-secondary text-uppercase small mt-3"
+                    >Aktionen</label
+                  >
+                  <button
+                    class="btn btn-warning w-100 rounded-pill shadow-sm mb-3 d-flex align-items-center justify-content-center"
+                    (click)="reveal()"
+                    [disabled]="!roomData.currentTicket || roomData.revealed"
+                  >
+                    <i class="bi bi-eye-fill me-2"></i> Schätzungen Aufdecken
+                  </button>
+                  @if (roomData.revealed) {
+                    <div class="mt-3 p-3 bg-body-tertiary rounded-3 fade-in">
+                      <label class="form-label fw-bold text-body mb-3"
+                        >Finale Schätzungen eintragen</label
+                      >
+                      @for (team of teamsToEstimate; track team) {
+                        <div class="mb-3">
+                          <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="fw-bold">{{ team }}</span>
+                          </div>
+                          <input
+                            type="text"
+                            class="form-control bg-body"
+                            [(ngModel)]="teamFinalEstimates[team]"
+                            name="est_{{ team }}"
+                            placeholder="Wert ({{ team }})"
+                          />
+                        </div>
+                      }
+                      <button class="btn btn-primary w-100 mt-2" (click)="finalize()">
+                        Abschließen
+                      </button>
+                    </div>
+                  }
+                </div>
+              </div>
+            }
+            <!-- Backlog List -->
+            @if (roomData.backlog && roomData.backlog.length > 0) {
+              <div class="card shadow-sm border-0 rounded-4 mb-4 material-card-accent">
+                <div
+                  class="card-header bg-body p-3 border-bottom-0 d-flex justify-content-between align-items-center"
+                >
+                  <h5 class="mb-0 fw-bold text-body">
+                    <i class="bi bi-list-task me-2 text-primary"></i>Tickets im Backlog
+                    <span class="badge bg-secondary rounded-pill ms-2">{{
+                      roomData.backlog.length
+                    }}</span>
+                  </h5>
+                </div>
+                <div class="card-body p-0 pb-2 bg-body rounded-bottom-4">
+                  <ul class="list-group list-group-flush border-top-0">
+                    @for (bt of roomData.backlog; track bt) {
+                      <li
+                        class="list-group-item d-flex justify-content-between align-items-center bg-transparent border-0 py-3 px-3 border-bottom mb-1"
+                      >
+                        <div>
+                          <div class="fw-bold text-dark">{{ bt.title }}</div>
+                          <small
+                            class="text-muted text-truncate d-inline-block"
+                            style="max-width: 150px"
+                            >{{ bt.description || 'Keine Beschreibung' }}</small
+                          >
+                        </div>
+                        @if (isPO) {
+                          <div class="d-flex">
+                            <button
+                              class="btn btn-sm btn-primary rounded-pill me-2"
+                              (click)="startTicketFromBacklog(bt)"
+                              title="Jetzt schätzen"
+                            >
+                              <i class="bi bi-play-fill"></i>
+                            </button>
+                            <button
+                              class="btn btn-sm btn-outline-danger rounded-pill"
+                              (click)="removeTicketFromBacklog(bt.id)"
+                              title="Löschen"
+                            >
+                              <i class="bi bi-trash"></i>
+                            </button>
+                          </div>
+                        }
+                      </li>
+                    }
+                  </ul>
+                </div>
+              </div>
+            }
+            <!-- Participants List -->
+            <div class="card shadow-sm border-0 rounded-4 material-card-accent">
+              <div class="card-header bg-body p-3 border-bottom-0">
+                <h5 class="mb-0 fw-bold text-body">
+                  <i class="bi bi-people-fill me-2 text-primary"></i>Teilnehmer
+                  <span class="badge bg-primary text-white rounded-pill ms-2">{{
+                    roomData.participants.length
+                  }}</span>
+                </h5>
+              </div>
+              <div class="card-body p-0 pb-2 bg-body rounded-bottom-4">
+                <ul class="list-group list-group-flush border-top-0">
+                  @for (p of roomData.participants; track p) {
+                    <li
+                      class="list-group-item d-flex justify-content-between align-items-center border-0 py-3 px-4"
+                    >
+                      <div class="d-flex align-items-center">
+                        <!-- Avatar placeholder -->
+                        <div
+                          class="bg-primary text-white rounded-circle d-flex justify-content-center align-items-center shadow-sm"
+                          style="
+                            width: 35px;
+                            height: 35px;
+                            font-weight: bold;
+                            font-size: 14px;
+                            text-transform: uppercase;
+                          "
+                        >
+                          {{ p.name.charAt(0) }}
+                        </div>
+                        <div class="ms-3 d-flex flex-column">
+                          <span class="fw-medium text-dark"
+                            >{{ p.name }}
+                            @if (p.team) {
+                              <span
+                                class="badge bg-secondary ms-1 shadow-sm"
+                                style="font-size: 0.6rem"
+                                >{{ p.team }}</span
+                              >
+                            }
+                          </span>
+                          @if (p.score !== undefined) {
+                            <span
+                              class="badge bg-warning text-dark px-2 py-1 mt-1 shadow-sm rounded-pill w-auto"
+                              style="font-size: 0.7rem"
+                              ><i class="bi bi-star-fill me-1"></i>{{ p.score }} XP</span
+                            >
+                          }
+                        </div>
+                      </div>
+                      <!-- Estimate Status -->
+                      @if (!roomData.revealed) {
+                        <div>
+                          @if (p.estimate) {
+                            <span
+                              class="badge bg-success bg-opacity-10 text-success rounded-pill px-3 py-2 fw-bold d-flex align-items-center"
+                              ><i class="bi bi-check-circle-fill me-2 fs-6"></i> Geschätzt</span
+                            >
+                          }
+                          @if (!p.estimate) {
+                            <span
+                              class="badge bg-secondary bg-opacity-10 text-secondary rounded-pill px-3 py-2 fw-medium"
+                              ><span
+                                class="spinner-grow spinner-grow-sm me-2 text-secondary"
+                                role="status"
+                                aria-hidden="true"
+                                style="width: 0.8rem; height: 0.8rem"
+                              ></span>
+                              Wartet...</span
+                            >
+                          }
+                        </div>
+                      }
+                      @if (roomData.revealed) {
+                        <div class="ms-3 fade-in">
+                          @if (p.estimate !== 'Coffee') {
+                            <span
+                              class="badge dnd-card-small px-3 py-2 fs-5 shadow-sm fw-bold border border-primary border-opacity-25 text-dark"
+                              style="min-width: 50px; text-align: center"
+                              >{{ p.estimate || '?' }}</span
+                            >
+                          }
+                          @if (p.estimate === 'Coffee') {
+                            <span
+                              class="badge dnd-card-small px-3 py-2 fs-5 shadow-sm fw-bold border border-primary border-opacity-25 text-dark"
+                              style="min-width: 50px; text-align: center"
+                              ><i class="bi bi-cup-hot-fill"></i
+                            ></span>
+                          }
+                        </div>
+                      }
+                    </li>
+                  }
+                  @if (roomData.participants.length === 0) {
+                    <li class="list-group-item border-0 py-4 text-center text-muted fst-italic">
+                      Noch keine Teilnehmer
+                    </li>
+                  }
+                </ul>
+              </div>
+            </div>
+          </div>
+          <!-- Right Column: Board -->
+          <div class="col-lg-8 col-xl-9">
+            <!-- Current Ticket Presentation -->
+            <div
+              class="card shadow-md border-0 rounded-4 mb-4 overflow-hidden position-relative material-card-accent"
+              style="min-height: 250px"
+            >
+              <div
+                class="position-absolute top-0 start-0 w-100 h-100"
+                style="z-index: 0; background: radial-gradient(circle at 10% 0%, rgba(var(--bs-primary-rgb), 0.1) 0%, transparent 50%);"
+              ></div>
+              <div
+                class="card-body p-5 position-relative d-flex flex-column justify-content-center"
+                style="z-index: 1"
+              >
+                @if (!roomData.currentTicket) {
+                  <div class="text-center py-5">
+                    <i class="bi bi-inbox text-muted opacity-50 display-1 mb-3"></i>
+                    <h3 class="text-muted fw-light">Warten auf den Product Owner...</h3>
+                    <p class="text-muted">Das nächste Ticket wird bald vorgestellt.</p>
+                  </div>
+                }
+                @if (roomData.currentTicket) {
+                  <div class="fade-in">
+                    @if (!roomData.revealed) {
+                      <span class="badge bg-warning text-dark mb-3 px-3 py-2 rounded-pill fw-bold"
+                        ><i class="bi bi-clock-history me-2"></i>Aktuelle Schätzung läuft</span
+                      >
+                    }
+                    @if (roomData.revealed && !roomData.currentTicket.estimate) {
+                      <span
+                        class="badge bg-success mb-3 px-3 py-2 rounded-pill fw-bold text-white shadow-sm"
+                        ><i class="bi bi-calendar2-check-fill me-2"></i>Aufgedeckt -
+                        Diskussion</span
+                      >
+                    }
+                    @if (roomData.revealed && roomData.currentTicket.estimate) {
+                      <span class="badge bg-primary mb-3 px-3 py-2 rounded-pill fw-bold shadow-sm"
+                        ><i class="bi bi-check2-all me-2"></i>Abgeschlossen</span
+                      >
+                    }
+                    <h2 class="display-5 fw-bold text-body mb-3">
+                      {{ roomData.currentTicket.title }}
+                    </h2>
+                    @if (roomData.currentTicket.description) {
+                      <div
+                        class="fs-5 p-4 bg-body rounded-4 shadow-sm border border-subtle"
+                        style="white-space: pre-wrap; line-height: 1.6"
+                      >
+                        {{ roomData.currentTicket.description }}
+                      </div>
+                    }
+                    @if (!roomData.currentTicket.description) {
+                      <div class="fst-italic text-body-secondary mt-3">
+                        Keine Beschreibung angegeben.
+                      </div>
+                    }
+                    <!-- Final Score Display if done -->
+                    @if (roomData.currentTicket.estimate) {
+                      <div class="mt-4 pt-4 border-top">
+                        <h4 class="text-success fw-bold d-flex align-items-center mb-3">
+                          <i class="bi bi-trophy-fill me-2 fs-3 text-warning"></i> Finale Schätzung
+                        </h4>
+                        <div class="d-flex flex-wrap gap-2">
+                          @for (
+                            kv of getEstimateEntries(roomData.currentTicket.estimate);
+                            track kv
+                          ) {
+                            <span
+                              class="badge bg-success px-4 py-2 fs-4 rounded-3 shadow-sm d-flex flex-column align-items-start"
+                            >
+                              <span class="fs-6 opacity-75 fw-normal">{{ kv.key }}</span>
+                              <span>{{ kv.value }}</span>
+                            </span>
+                          }
+                        </div>
+                      </div>
+                    }
+                  </div>
+                }
+              </div>
+            </div>
+            <!-- Voting Cards (Only for Participants) -->
+            @if (!isPO && hasJoined && roomData.currentTicket && !roomData.revealed) {
+              <div class="mb-5 fade-in">
+                <h4
+                  class="mb-4 text-center fw-bold text-secondary text-uppercase tracking-wide small"
+                >
+                  Wähle deine Schätzung
+                </h4>
+                <div class="d-flex flex-wrap justify-content-center gap-3">
+                  @for (card of roomData.settings.cards; track card) {
+                    <button
+                      (click)="vote(card)"
+                      class="btn dnd-card d-flex justify-content-center align-items-center fs-2 p-0 shadow transition-all"
+                      [ngClass]="{
+                        'dnd-card-selected scale-up': myEstimate === card
+                      }"
+                      style="width: 100px; height: 140px; border-radius: 12px"
+                    >
+                      @if (card === 'Coffee') {
+                        <div class="text-center">
+                          <i class="bi bi-cup-hot-fill fs-1 d-block"></i>
+                          <small class="fs-6 text-uppercase" style="font-size: 0.6rem">Pause</small>
+                        </div>
+                      } @else {
+                        {{ card }}
+                      }
+                    </button>
+                  }
+                </div>
+              </div>
+            }
+            <!-- Deck Preview for PO -->
+            @if (isPO && roomData.currentTicket && !roomData.revealed) {
+              <div class="mb-5 opacity-50 pe-none fade-in">
+                <h5 class="mb-3 text-center text-muted fw-normal">
+                  <i class="bi bi-info-circle me-2"></i>Verfügbares Kartendeck
+                </h5>
+                <div class="d-flex flex-wrap justify-content-center gap-2">
+                  @for (card of roomData.settings.cards; track card) {
+                    <div
+                      class="card bg-body text-body fw-bold rounded-2 d-flex justify-content-center align-items-center shadow-sm"
+                      style="width: 50px; height: 70px; font-size: 1.2rem"
+                    >
+                      @if (card === 'Coffee') {
+                        <i class="bi bi-cup-hot-fill"></i>
+                      } @else {
+                        {{ card }}
+                      }
+                    </div>
+                  }
+                </div>
+              </div>
+            }
+            <!-- Leaderboard (Team Highscores) -->
+            @if (leaderboardGroups.length > 0) {
+              <div class="card shadow-sm border-0 rounded-4 mt-5 material-card-accent">
+                <div
+                  class="card-header bg-body p-4 border-bottom-0 pb-0 d-flex justify-content-between align-items-center"
+                  style="cursor: pointer"
+                  (click)="showLeaderboard = !showLeaderboard"
+                >
+                  <h5 class="mb-0 fw-bold text-body text-uppercase small">
+                    <i class="bi bi-award-fill me-2 text-warning fs-5"></i>Team Rangliste & Scoring
+                  </h5>
+                  <i
+                    class="bi"
+                    [ngClass]="showLeaderboard ? 'bi-chevron-up' : 'bi-chevron-down'"
+                  ></i>
+                </div>
+                @if (showLeaderboard) {
+                  <div class="card-body p-4 pt-4 fade-in">
+                    <div class="row g-4">
+                      @for (group of leaderboardGroups; track group) {
+                        <div class="col-md-6">
+                          <div class="p-3 bg-body-tertiary rounded-4 h-100">
+                            <h6
+                              class="fw-bold text-primary mb-3 text-uppercase small border-bottom border-subtle pb-2"
+                            >
+                              {{ group.team }} Leaderboard
+                            </h6>
+                            <ul class="list-group list-group-flush bg-transparent">
+                              @for (p of group.members; track p; let i = $index) {
+                                <li
+                                  class="list-group-item bg-transparent border-0 d-flex justify-content-between align-items-center px-0 py-2"
+                                >
+                                  <div class="d-flex align-items-center">
+                                    <span class="fw-bold me-3 text-center" style="width: 25px">
+                                      @if (i === 0) {
+                                        <i class="bi bi-trophy-fill text-warning fs-5"></i>
+                                      }
+                                      @if (i === 1) {
+                                        <i
+                                          class="bi bi-award-fill text-secondary fs-5"
+                                          style="color: #c0c0c0 !important"
+                                        ></i>
+                                      }
+                                      @if (i === 2) {
+                                        <i
+                                          class="bi bi-award-fill fs-5"
+                                          style="color: #cd7f32 !important"
+                                        ></i>
+                                      }
+                                      @if (i > 2) {
+                                        <span class="text-muted fs-6">{{ i + 1 }}.</span>
+                                      }
+                                    </span>
+                                    <span
+                                      class="fw-medium"
+                                      [ngClass]="
+                                        i === 0 ? 'text-body fw-bold' : 'text-body-secondary'
+                                      "
+                                      >{{ p.name }}</span
+                                    >
+                                  </div>
+                                  <span
+                                    class="badge rounded-pill"
+                                    [ngClass]="
+                                      i === 0
+                                        ? 'bg-primary'
+                                        : 'bg-secondary bg-opacity-25 text-body'
+                                    "
+                                    >{{ p.score || 0 }} XP</span
+                                  >
+                                </li>
+                              }
+                            </ul>
+                          </div>
+                        </div>
+                      }
+                    </div>
+                  </div>
+                }
+              </div>
+            }
+            <!-- History Display -->
+            @if (roomData?.tickets?.length > 0) {
+              <div class="card shadow-sm border-0 rounded-4 mt-5">
+                <div class="card-header bg-white p-4 border-bottom-0 pb-0">
+                  <h5 class="mb-0 fw-bold text-secondary text-uppercase small">
+                    <i class="bi bi-journal-text me-2"></i>Zuletzt geschätzte Tickets
+                  </h5>
+                </div>
+                <div class="card-body p-4 pt-3">
+                  <div class="table-responsive">
+                    <table class="table table-hover align-middle border-light mb-0">
+                      <thead class="table-light text-muted small text-uppercase">
+                        <tr>
+                          <th class="py-3 ps-3 border-0 rounded-start-3">Titel</th>
+                          <th class="py-3 text-center border-0">Status</th>
+                          <th
+                            class="py-3 text-end pe-4 border-0 rounded-end-3"
+                            style="width: 150px"
+                          >
+                            Schätzung
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        @for (t of roomData.tickets; track t) {
+                          <tr
+                            class="border-bottom"
+                            style="cursor: pointer"
+                            (click)="toggleHistoryTicket(t)"
+                          >
+                            <td class="fw-medium text-body py-3 ps-3">
+                              <i
+                                class="bi me-2 text-primary"
+                                [ngClass]="
+                                  selectedHistoryTicket === t
+                                    ? 'bi-chevron-down'
+                                    : 'bi-chevron-right'
+                                "
+                              ></i
+                              >{{ t.title }}
+                            </td>
+                            <td class="text-center py-3">
+                              <span
+                                class="badge rounded-pill bg-success bg-opacity-10 text-success d-block mb-1"
+                                ><i class="bi bi-check2"></i> Beendet</span
+                              >
+                              @if (isPO) {
+                                <button
+                                  class="btn btn-outline-primary rounded-pill"
+                                  style="font-size: 0.65rem; padding: 0.15rem 0.5rem"
+                                  (click)="reEstimateTicket(t); $event.stopPropagation()"
+                                  title="Ticket nochmal neu schätzen lassen"
+                                >
+                                  <i class="bi bi-arrow-repeat me-1"></i>Erneut
+                                </button>
+                              }
+                            </td>
+                            <td class="text-end fw-bold fs-5 text-primary py-3 pe-4">
+                              <div class="d-flex flex-column align-items-end gap-1">
+                                @for (entry of getEstimateEntries(t.estimate); track entry) {
+                                  <span
+                                    class="badge bg-body-tertiary text-primary border border-primary px-3 py-2 rounded-3"
+                                    [title]="entry.key"
+                                  >
+                                    {{ entry.value }} @if (entry.key !== 'Generell') { <small class="text-muted opacity-50 ms-1">{{ entry.key }}</small> }
+                                  </span>
+                                }
+                              </div>
+                            </td>
+                          </tr>
+                          @if (selectedHistoryTicket === t) {
+                            <tr class="bg-body-tertiary">
+                              <td colspan="3" class="p-4 border-bottom shadow-inner">
+                                <h6 class="mb-3 text-muted">Einzelschätzungen</h6>
+                                <div class="d-flex flex-wrap gap-2">
+                                  @for (pe of t.participantEstimates; track pe) {
+                                    <span
+                                      class="badge border bg-body text-body p-2 px-3 shadow-sm d-flex flex-column align-items-center"
+                                    >
+                                      <small class="text-muted fw-normal mb-1"
+                                        >{{ pe.name }}
+                                        @if (pe.team) {
+                                          <span class="opacity-50">({{ pe.team }})</span>
+                                        }
+                                      </small>
+                                      <strong class="fs-5">{{ pe.estimate || '?' }}</strong>
+                                    </span>
+                                  }
+                                </div>
+                              </td>
+                            </tr>
+                          }
+                        }
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      }
+    </main>
+  </div>
+}
+
+<!-- Loading overlay while initializing state -->
+@if (!roomData) {
+  <div
+    class="d-flex justify-content-center align-items-center min-vh-100 bg-body-tertiary position-fixed top-0 start-0 w-100 h-100"
+    style="z-index: 9999"
+  >
+    <div class="text-center fade-in">
+      <div
+        class="spinner-border text-primary"
+        style="width: 4rem; height: 4rem; border-width: 0.3rem"
+        role="status"
+      >
+        <span class="visually-hidden">Lade Raum...</span>
+      </div>
+      <h4 class="mt-4 text-secondary fw-light">Verbinde zum Raum...</h4>
+    </div>
+  </div>
+}

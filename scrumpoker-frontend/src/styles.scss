@@ -1,0 +1,246 @@
+/* Local Fonts and Icons are included in angular.json */
+html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    background-color: var(--bs-body-bg) !important;
+    color: var(--bs-body-color);
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Animations */
+.fade-in {
+    animation: fadeIn 0.4s ease-in-out forwards;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.card-hover {
+    transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.2s ease-in-out;
+}
+
+.card-hover:hover {
+    transform: translateY(-8px) scale(1.05);
+    box-shadow: 0 15px 30px -5px rgba(0, 0, 0, 0.15), 0 8px 10px -5px rgba(0, 0, 0, 0.04);
+}
+
+.card-hover:active {
+    transform: translateY(-2px) scale(0.98);
+}
+
+/* Custom utilities */
+.ring-primary {
+    box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25) !important;
+}
+
+.text-uppercase {
+    letter-spacing: 0.05em;
+}
+
+.tracking-wide {
+    letter-spacing: 0.05em;
+}
+
+.ring-primary {
+  box-shadow: 0 0 0 4px rgba(var(--bs-primary-rgb), 0.3), 0 12px 24px rgba(0, 0, 0, 0.4) !important;
+  transform: translateY(-5px);
+}
+
+.blur-bg {
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+}
+
+.rounded-4 {
+    border-radius: 1rem !important;
+}
+
+.rounded-5 {
+    border-radius: 1.5rem !important;
+}
+
+/* Base Theme Variables */
+:root {
+  --bs-body-bg: #f8fafc;
+  --bs-body-color: #1e293b;
+  --bs-tertiary-bg: #f1f5f9;
+}
+
+[data-bs-theme="dark"] {
+  /* Anthracite / Deep Grey colors */
+  --bs-body-bg: #121212; 
+  --bs-body-bg-rgb: 18, 18, 18;
+  --bs-body-color: #e5e7eb;
+  --bs-body-color-rgb: 229, 231, 235;
+  --bs-tertiary-bg: #1a1a1a;
+  --bs-secondary-bg: #262626;
+  --bs-emphasis-color: #ffffff;
+  
+  /* Material Overrides */
+  --bs-primary: #818cf8;
+  --bs-primary-rgb: 129, 140, 248;
+  --bs-light: #1a1a1a;
+  --magical-glow: rgba(129, 140, 248, 0.15);
+}
+
+/* Glassmorphism */
+.glass-panel {
+    background: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(12px) saturate(180%);
+    -webkit-backdrop-filter: blur(12px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+[data-bs-theme="dark"] .glass-panel {
+    background: rgba(45, 45, 45, 0.95);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.7);
+}
+
+[data-bs-theme="dark"] .card {
+    background-color: #2a2a2a !important;
+    color: #f3f4f6 !important;
+    border: 1px solid rgba(255, 255, 255, 0.05) !important;
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.5) !important;
+}
+
+[data-bs-theme="dark"] .bg-body-tertiary {
+    background-color: #121212 !important;
+}
+
+/* Material Design Colors (Indigo + Gold Accents) */
+:root {
+  --bs-primary: #4F46E5;
+  --bs-primary-rgb: 79, 70, 229;
+  --bs-secondary: #f57f17;
+  --bs-secondary-rgb: 245, 127, 23;
+  --bs-success: #10B981;
+  --bs-warning: #F59E0B;
+  --bs-light: #F8FAFC;
+  --magical-glow: rgba(79, 70, 229, 0.15);
+  --accent-gold: #fbc02d;
+}
+
+.text-primary { color: var(--bs-primary) !important; }
+.bg-primary { background-color: var(--bs-primary) !important; }
+.border-primary { border-color: var(--bs-primary) !important; }
+.btn-primary { 
+    background-color: var(--bs-primary);
+    border-color: var(--bs-primary);
+    color: white;
+}
+.btn-primary:hover {
+    background-color: var(--bs-primary);
+    filter: brightness(0.85);
+    border-color: var(--bs-primary);
+    color: white;
+}
+.btn-outline-primary {
+    color: var(--bs-primary);
+    border-color: var(--bs-primary);
+}
+.btn-outline-primary:hover {
+    background-color: var(--bs-primary);
+    color: white;
+}
+
+// Ensure smooth scrolling
+html {
+  scroll-behavior: smooth;
+}
+
+// D&D Card Styles (Premium Pergamon)
+.dnd-card {
+    font-family: 'Cinzel', serif;
+    background: url('https://www.transparenttextures.com/patterns/parchment.png'), radial-gradient(circle at center, #fdf8e6 0%, #e6d3a8 100%);
+    background-blend-mode: multiply;
+    border: 6px double #5c4033 !important;
+    color: #3b2f2f !important;
+    box-shadow: 
+        0 10px 20px rgba(0,0,0,0.19), 
+        0 6px 6px rgba(0,0,0,0.23),
+        inset 0 0 40px rgba(92, 64, 51, 0.2) !important;
+    text-shadow: 1px 1px 0px rgba(255,255,255,0.4);
+    position: relative;
+    overflow: hidden;
+}
+
+[data-bs-theme="dark"] .dnd-card {
+    background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%);
+    border: 4px double #818cf8 !important;
+    color: #f1f5f9 !important;
+    text-shadow: 0 0 5px rgba(99, 102, 241, 0.5);
+}
+
+.dnd-card::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    border: 1px solid rgba(0,0,0,0.1);
+    pointer-events: none;
+}
+
+.dnd-card:hover {
+    transform: translateY(-8px) rotate(2deg) scale(1.02);
+    box-shadow: 
+        0 14px 28px rgba(0,0,0,0.25), 
+        0 10px 10px rgba(0,0,0,0.22),
+        inset 0 0 50px rgba(92, 64, 51, 0.3) !important;
+}
+
+.dnd-card-selected {
+    border-color: var(--bs-primary) !important;
+    box-shadow: 0 0 15px var(--bs-primary), inset 0 0 20px rgba(79, 70, 229, 0.2) !important;
+    transform: translateY(-12px) scale(1.08) !important;
+    z-index: 10;
+}
+
+.dnd-card-small {
+    font-family: 'Cinzel', serif;
+    background: radial-gradient(circle, #f9f2dd 0%, #e6d3a8 100%);
+    border: 3px double #5c4033 !important;
+    box-shadow: inset 0 0 8px rgba(92, 64, 51, 0.4);
+    color: #3b2f2f !important;
+    font-weight: bold;
+}
+
+/* Animations Hub */
+.scale-up {
+    animation: scaleUp 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+@keyframes scaleUp {
+    from { transform: scale(1); }
+    to { transform: scale(1.1); }
+}
+
+.pulse-gold {
+    animation: pulseGold 2s infinite;
+}
+
+@keyframes pulseGold {
+    0% { box-shadow: 0 0 0 0 rgba(251, 192, 45, 0.4); }
+    70% { box-shadow: 0 0 0 10px rgba(251, 192, 45, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(251, 192, 45, 0); }
+}
+
+/* Accents */
+.accent-glowing-bg {
+    background: radial-gradient(circle, var(--magical-glow) 0%, transparent 70%);
+}
+
+.material-card-accent {
+    border-top: 5px solid var(--bs-primary) !important;
+}
+
+.text-gold {
+    color: var(--accent-gold) !important;
+}

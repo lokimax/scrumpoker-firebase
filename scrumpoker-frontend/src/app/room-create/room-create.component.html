@@ -1,0 +1,125 @@
+<div class="position-absolute top-0 end-0 p-4">
+  <button 
+    class="btn btn-outline-secondary btn-sm shadow-sm d-flex align-items-center" 
+    (click)="themeService.toggleTheme()"
+    [title]="themeService.isDarkTheme() ? 'Licht an' : 'Licht aus'"
+  >
+    <i class="bi" [ngClass]="themeService.isDarkTheme() ? 'bi-sun-fill text-warning' : 'bi-moon-stars-fill text-primary'"></i>
+  </button>
+</div>
+<div class="container mt-5">
+  <div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+      <div class="card shadow-lg border-0 rounded-4">
+        <div class="card-body p-5">
+          <h2 class="text-center mb-4 fade-in">Neuen Scrum Poker Raum erstellen</h2>
+
+          @if (error) {
+            <div class="alert alert-danger">{{ error }}</div>
+          }
+
+          <form (ngSubmit)="createRoom()">
+            <div class="mb-4">
+              <label for="poName" class="form-label fw-bold">Dein Name (Product Owner)</label>
+              <input
+                type="text"
+                class="form-control form-control-lg bg-body-tertiary border-0 shadow-sm"
+                id="poName"
+                name="poName"
+                [(ngModel)]="poName"
+                placeholder="Z.B. Max Mustermann"
+                required
+              />
+            </div>
+
+            <div class="mb-4">
+              <label class="form-label fw-bold">Schätzskala</label>
+              <select
+                class="form-select form-select-lg bg-body-tertiary border-0 shadow-sm mb-3"
+                name="deckType"
+                [(ngModel)]="deckType"
+              >
+                <option value="fibonacci">Fibonacci (1, 2, 3, 5, 8, 13, 21, ?, Coffee)</option>
+                <option value="tshirt">T-Shirt Größen (XS, S, M, L, XL, XXL)</option>
+                <option value="custom">Benutzerdefiniert</option>
+              </select>
+
+              @if (deckType === 'custom') {
+                <div class="fade-in mb-3">
+                  <input
+                    type="text"
+                    class="form-control"
+                    name="customDeck"
+                    [(ngModel)]="customDeck"
+                    placeholder="Werte durch Komma getrennt..."
+                  />
+                  <small class="text-body-secondary">z.B.: 10, 20, 30, 40, 50, 100</small>
+                </div>
+              }
+            </div>
+
+            <div class="mb-4">
+              <label for="teamsStr" class="form-label fw-bold">Teams (kommasepariert)</label>
+              <input
+                type="text"
+                class="form-control form-control-lg bg-body-tertiary border-0 shadow-sm"
+                id="teamsStr"
+                name="teamsStr"
+                [(ngModel)]="teamsStr"
+                placeholder="Z.B. Test, Entwicklung"
+                required
+              />
+            </div>
+
+            <div class="mb-4">
+              <label for="poPassword" class="form-label fw-bold"
+                >Admin-Passwort
+                <span class="text-body-secondary fw-normal fs-6"
+                  >(Für späteren Re-Login)</span
+                ></label
+              >
+              <div class="input-group input-group-lg shadow-sm">
+                <input
+                  [type]="showPassword ? 'text' : 'password'"
+                  class="form-control bg-body-tertiary border-0 text-primary fw-bold"
+                  id="poPassword"
+                  name="poPassword"
+                  [(ngModel)]="poPassword"
+                  required
+                />
+                <button
+                  type="button"
+                  class="btn btn-body-tertiary border-0 bg-body-tertiary text-muted"
+                  (click)="showPassword = !showPassword"
+                  tabindex="-1"
+                >
+                  <i class="bi" [ngClass]="showPassword ? 'bi-eye-slash' : 'bi-eye'"></i>
+                </button>
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              class="btn btn-primary btn-lg w-100 rounded-pill shadow-sm d-flex align-items-center justify-content-center"
+              [disabled]="loading"
+            >
+              @if (!loading) {
+                <span>Raum erstellen <i class="bi bi-arrow-right ms-2"></i></span>
+              }
+              @if (loading) {
+                <span
+                  class="spinner-border spinner-border-sm me-2"
+                  role="status"
+                  aria-hidden="true"
+                ></span>
+              }
+              @if (loading) {
+                <span>Erstelle...</span>
+              }
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
